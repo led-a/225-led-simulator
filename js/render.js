@@ -24,7 +24,6 @@ function isVerticalSlideEnabled() {
 }
 
 function render(animationNumber) {
-    console.log(sceneList[scene]);
 ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
 
