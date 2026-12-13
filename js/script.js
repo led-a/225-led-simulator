@@ -95,6 +95,10 @@ async function startVehicle() {
     try {
         await loadLed();
 
+        // LEDデータの読み込みが完了した時点で操作ボタンを生成する。
+        // 描画初期化中にエラーが発生しても、操作ボタンまで消えないようにする。
+        setupVehicleUI();
+
         ledsize = config.ledSize;
         ledgap = config.ledGap;
         pitch = ledsize + ledgap;
@@ -510,7 +514,6 @@ async function startVehicle() {
             setTimeSetting();
         }
         resizeLed();
-        setupVehicleUI();
         startRenderLoop();
     } finally {
         hideLoading();
