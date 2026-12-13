@@ -1866,54 +1866,64 @@ let renderTimer = null;
 function nextScene() {
     if (config.scroll_normal && destinationCycleActive) {
         renderTimer = null;
-
         if (destinationCyclePhase === "information") {
             destinationCyclePhase = "normal";
             showDestinationCycleScene(destinationCycleNormalScene);
-
             renderTimer = setTimeout(() => {
                 renderTimer = null;
-
                 if (!destinationCycleActive) return;
-
                 destinationCyclePhase = "scroll";
                 clickStartScrollBtn = true;
                 startScroll();
             }, 3000);
-
             return;
         }
-
         return;
     }
+
     buildSceneList();
     buildTypeSceneList();
+
+    if (sceneList.length === 0) {
+        scene = 0;
+        typeScene = 0;
+        lang = "ja";
+        informationMode = "destination";
+        showNext = false;
+        applyTypeScene();
+        render();
+        frame++;
+        renderTimer = setTimeout(nextScene, getSceneInterval());
+        return;
+    }
 
     const oldScene = scene;
     scene = frame % sceneList.length;
     typeScene = frame % typeSceneList.length;
-
     applyScene();
     applyTypeScene();
 
-    const isSlideValid = typeof isVerticalSlideEnabled === "function" && isVerticalSlideEnabled() && sceneList.length > 1 && frame > 0 && oldScene !== scene;
+    const isSlideValid =
+        typeof isVerticalSlideEnabled === "function" &&
+        isVerticalSlideEnabled() &&
+        sceneList.length > 1 &&
+        frame > 0 &&
+        oldScene !== scene;
 
     if (isSlideValid) {
         const fromCanvas = document.createElement("canvas");
         fromCanvas.width = cacheCanvas.width;
         fromCanvas.height = cacheCanvas.height;
         fromCanvas.getContext("2d").drawImage(cacheCanvas, 0, 0);
-
         render();
 
         const checkbox = document.getElementById("verticalSlideCheck");
         const checkbox2 = document.getElementById("verticalSlideCheck2");
-
-        if (checkbox2.checked) {
+        if (checkbox2?.checked) {
             startVerticalSlideAnimation2(fromCanvas, cacheCanvas, () => {
                 renderTimer = setTimeout(nextScene, 3000);
             });
-        } else if (checkbox.checked) {
+        } else if (checkbox?.checked) {
             startVerticalSlideAnimation(fromCanvas, cacheCanvas, () => {
                 renderTimer = setTimeout(nextScene, 3000);
             });
