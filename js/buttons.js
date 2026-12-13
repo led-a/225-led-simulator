@@ -1706,6 +1706,34 @@ function setupVehicleUI() {
     const scrollText = document.getElementById("scrollText");
     scrollText.value = config.scrollLabel;
 
+
+    // 縦スライド設定のイベントは、車両設定の読み込み後に登録する。
+    const displayVerticalSlideBtn = document.getElementById("displayVerticalSlideBtn");
+    if (displayVerticalSlideBtn) {
+        displayVerticalSlideBtn.onclick = null;
+
+        if (config.hasVerticalSlide === true && config.verticalSlide === true) {
+            displayVerticalSlideBtn.onclick = () => {
+                const activeConfig = config;
+                if (!activeConfig) return;
+
+                isDisplayVerticalSlide = !isDisplayVerticalSlide;
+                verticalSlideCheckbox.hidden = !isDisplayVerticalSlide;
+                displayVerticalSlideBtn.textContent = isDisplayVerticalSlide
+                    ? "縦スライド設定を非表示にする"
+                    : "縦スライド設定を表示する";
+
+                if (!isDisplayVerticalSlide) return;
+
+                if (vCheck) vCheck.checked = activeConfig.verticalSlideCheckChecked === true;
+                if (vCheck2) vCheck2.checked = activeConfig.verticalSlideCheck2Checked === true;
+                if (choppyScrollCheck) {
+                    choppyScrollCheck.checked = activeConfig.choppyScrollCheckChecked === true;
+                    choppyScroll = choppyScrollCheck.checked;
+                }
+            };
+        }
+    }
     resizeButtonText();
 }
 
