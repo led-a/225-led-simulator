@@ -904,11 +904,48 @@ function applyScene() {
     // 設定の組み合わせによって表示シーンが0件になった場合も、
     // 初期描画を止めず日本語の通常表示へフォールバックする。
     if (!Array.isArray(sceneList) || sceneList.length === 0) {
-        sceneList = [{
-            lang: "ja",
-            information: "destination",
-            next: false
-        }];
+        // 通常のシーン構築で候補が作られなかった場合も、
+        // 選択済みの種別・行先を優先順位付きで表示する。
+        sceneList = [];
+
+        if (typeId != null) {
+            sceneList.push({
+                lang: "ja",
+                information: "type",
+                next: false
+            });
+            if (hasEnglishType()) {
+                sceneList.push({
+                    lang: "en",
+                    information: "type",
+                    next: false
+                });
+            }
+        }
+
+        if (destinationId != null) {
+            sceneList.push({
+                lang: "ja",
+                information: "destination",
+                next: false
+            });
+            if (hasEnglishDestination()) {
+                sceneList.push({
+                    lang: "en",
+                    information: "destination",
+                    next: false
+                });
+            }
+        }
+
+        if (sceneList.length === 0) {
+            sceneList.push({
+                lang: "ja",
+                information: "destination",
+                next: false
+            });
+        }
+
         scene = 0;
     }
 
