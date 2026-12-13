@@ -901,9 +901,18 @@ function buildSceneList() {
 }
 
 function applyScene() {
-    lang = sceneList[scene].lang;
-    informationMode = sceneList[scene].information;
-    showNext = sceneList[scene].next;
+    const currentScene = sceneList[scene];
+
+    if (!currentScene) {
+        lang = "ja";
+        informationMode = "destination";
+        showNext = false;
+        return;
+    }
+
+    lang = currentScene.lang ?? "ja";
+    informationMode = currentScene.information || "destination";
+    showNext = currentScene.next === true;
 }
 
 let typeTimer = null;
