@@ -335,5 +335,12 @@ window.loadConfig = loadConfig;
 window.selectVehicle = selectVehicle;
 window.initVehicles = initVehicles;
 
-window.vehiclesReady = initVehicles();
+window.vehiclesReady = initVehicles().then(async () => {
+    if (!Array.isArray(vehicles) || vehicles.length === 0) {
+        throw new Error("vehicles/vehicles.json に車両が登録されていません。");
+    }
+
+    // 車両選択画面を廃止しているため、先頭の車両を自動で起動する。
+    await selectVehicle(vehicles[0]);
+});
 
