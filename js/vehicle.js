@@ -109,13 +109,8 @@ async function selectVehicle(vehicle) {
                 }
             }
 
-            if (config && config.hasReferenceSite) {
-                if (typeof setReferenceSite === "function") {
-                    setReferenceSite();
-                }
-            } else {
-                const refEl = document.getElementById("referenceSite");
-                if (refEl) refEl.hidden = true;
+            if (typeof setReferenceSite === "function") {
+                setReferenceSite();
             }
 
             if (typeof triggerAutoTransfer === "function") {
