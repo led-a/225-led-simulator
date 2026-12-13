@@ -30,5 +30,6 @@
     "enAhead": false,
     "next_normal": false,
     "nextPosition": 18,
-    "ledShape": "circle"
+    "ledShape": "circle",
+    "destinationPosition": "normal"
 }
