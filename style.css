@@ -199,18 +199,51 @@ button:active, button.tap {
 
 /* 初期画面をシミュレーターにする。既存の色・装飾は維持。 */
 #simulator { display:block; width:100%; min-height:0; flex:1 1 auto; }
-#simulator[hidden], #messageBoard[hidden] { display:none !important; }
+#simulator[hidden] { display:none !important; }
 #tittle { cursor:default; }
 @media (min-width:769px) {
-    #simulator .container { flex-direction:row; align-items:stretch; min-height:calc(100vh - 64px); }
-    #simulator main { order:2; flex:1 1 auto; min-width:0; min-height:400px; }
-    #simulator #sidebar, #messageBoardSidebar {
-        order:1; display:block; flex:0 0 360px; width:360px;
-        max-height:calc(100vh - 64px); overflow-y:auto;
+    #simulator .container {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+    }
+
+    #simulator main {
+        order: 1;
+        width: 100%;
+        min-height: 400px;
+    }
+
+    #simulator #sidebar {
+        order: 2;
+        display: block;
+        width: 100%;
+        max-height: none;
+        overflow: visible;
+    }
+
+    #buttonGroup {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
     }
 }
+
 @media (max-width:768px) {
-    #simulator .container { flex-direction:column; }
-    #simulator main { position:sticky; top:0; z-index:20; }
-    #simulator #sidebar, #messageBoardSidebar { display:block; order:2; width:100%; }
+    #simulator .container {
+        flex-direction: column;
+    }
+
+    #simulator main {
+        order: 1;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+    }
+
+    #simulator #sidebar {
+        display: block;
+        order: 2;
+        width: 100%;
+    }
 }
