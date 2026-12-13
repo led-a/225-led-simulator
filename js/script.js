@@ -901,9 +901,25 @@ function buildSceneList() {
 }
 
 function applyScene() {
-    lang = sceneList[scene].lang;
-    informationMode = sceneList[scene].information;
-    showNext = sceneList[scene].next;
+    // 設定の組み合わせによって表示シーンが0件になった場合も、
+    // 初期描画を止めず日本語の通常表示へフォールバックする。
+    if (!Array.isArray(sceneList) || sceneList.length === 0) {
+        sceneList = [{
+            lang: "ja",
+            information: "destination",
+            next: false
+        }];
+        scene = 0;
+    }
+
+    if (!sceneList[scene]) {
+        scene = 0;
+    }
+
+    const currentScene = sceneList[scene];
+    lang = currentScene.lang ?? "ja";
+    informationMode = currentScene.information ?? "destination";
+    showNext = currentScene.next === true;
 }
 
 let typeTimer = null;
