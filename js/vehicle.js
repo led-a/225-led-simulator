@@ -141,7 +141,13 @@ async function selectVehicle(vehicle) {
 
 async function initVehicles() {
     await loadVehicles();
-    createVehicleButtons();
+
+    if (!Array.isArray(vehicles) || vehicles.length === 0) {
+        throw new Error("vehicles/vehicles.json に車両が登録されていません。");
+    }
+
+    // このリポジトリには車両選択画面がないため、登録済みの車両を直接起動する。
+    await selectVehicle(vehicles[0]);
 }
 
 
@@ -335,12 +341,23 @@ window.loadConfig = loadConfig;
 window.selectVehicle = selectVehicle;
 window.initVehicles = initVehicles;
 
-window.vehiclesReady = initVehicles().then(async () => {
-    if (!Array.isArray(vehicles) || vehicles.length === 0) {
-        throw new Error("vehicles/vehicles.json に車両が登録されていません。");
-    }
+// script.js など全スクリプトの読み込み完了後に初期化する。
+// HTMLに車両選択画面は存在しないため、選択画面の生成処理は呼び出さない。
+window.vehiclesReady = new Promise((resolve, reject) => {
+    const start = () => {
+        initVehicles().then(resolve).catch(error => {
+            console.error("シミュレーター初期化エラー:", error);
+            if (typeof mobileLog === "function") {
+                mobileLog("[シミュレーター初期化エラー]", error);
+            }
+            reject(error);
+        });
+    };
 
-    // 車両選択画面を廃止しているため、先頭の車両を自動で起動する。
-    await selectVehicle(vehicles[0]);
+    if (document.readyState === "complete") {
+        start();
+    } else {
+        window.addEventListener("load", start, { once: true });
+    }
 });
 
