@@ -1921,7 +1921,7 @@ const scrollPreview = document.getElementById("scrollPreview");
 const scrollStatusLabel = document.getElementById("scrollStatusLabel");
 const scrollPreviewLabel = document.getElementById("scrollPreviewLabel");
 
-scrollText.addEventListener("input", setScrollTextColor);
+scrollText?.addEventListener("input", setScrollTextColor);
 
 function setScrollTextColor() {
     scrollPreview.innerHTML = "";
@@ -1944,7 +1944,7 @@ function setScrollTextColor() {
     });
 }
 
-scrollCheck.addEventListener("change", () => {
+scrollCheck?.addEventListener("change", () => {
     if (scrollCheck.checked) {
         scrollText.hidden = false;
         startScrollBtn.hidden = false;
