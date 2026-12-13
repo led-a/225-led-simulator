@@ -254,3 +254,58 @@ button:active, button.tap {
         width: 100%;
     }
 }
+
+/* 参考サイト */
+#referenceSite {
+    display: grid;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 10px;
+    color: #222;
+    background: #fff;
+    border: 1px solid #9a9a9a;
+    border-radius: 8px;
+}
+
+#referenceSite h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+#referenceSite label {
+    color: #444;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#referenceSiteLink {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+}
+
+#referenceSiteLink a {
+    color: #0078d7;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+#referenceSiteLink a::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin: 0 8px 2px 2px;
+    border-radius: 50%;
+    background: #222;
+    vertical-align: middle;
+}
+
+#referenceSiteLink a:hover {
+    text-decoration: underline;
+}
+
+#referenceSite[hidden] {
+    display: none !important;
+}
+
