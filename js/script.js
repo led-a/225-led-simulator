@@ -1242,33 +1242,6 @@ ledAgingLebel?.addEventListener("input", () => {
     ledAgingLebelValue.textContent = ledAgingLebel.value;
 });
 
-const displayVerticalSlideBtn = document.getElementById("displayVerticalSlideBtn");
-displayVerticalSlideBtn?.addEventListener("click", () => {
-    // 車両設定で縦スライド機能が有効な場合だけ表示・操作できる。
-    if (!config || config.hasVerticalSlide !== true || config.verticalSlide !== true) {
-        const verticalSlide = document.getElementById("verticalSlide");
-        if (verticalSlide) verticalSlide.hidden = true;
-        return;
-    }
-
-    const verticalSlideCheckbox = document.getElementById("verticalSlideCheckbox");
-    if (!verticalSlideCheckbox) return;
-
-    isDisplayVerticalSlide = !isDisplayVerticalSlide;
-    verticalSlideCheckbox.hidden = !isDisplayVerticalSlide;
-    displayVerticalSlideBtn.textContent = isDisplayVerticalSlide
-        ? "縦スライド設定を非表示にする"
-        : "縦スライド設定を表示する";
-
-    if (!isDisplayVerticalSlide) return;
-
-    if (vCheck) vCheck.checked = config.verticalSlideCheckChecked === true;
-    if (vCheck2) vCheck2.checked = config.verticalSlideCheck2Checked === true;
-    if (choppyScrollCheck) {
-        choppyScrollCheck.checked = config.choppyScrollCheckChecked === true;
-        choppyScroll = choppyScrollCheck.checked;
-    }
-});
 
 document.addEventListener("DOMContentLoaded", () => {
     const toggleLedSettingsBtn = document.getElementById("toggleLedSettingsBtn");
