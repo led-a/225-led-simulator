@@ -1788,17 +1788,29 @@ window.addEventListener("resize", () => {
     requestResizeRender();
 });
 
+let lastRender = 0;
 let resizeRequest = null;
 
 function requestResizeRender() {
     if (resizeRequest) return;
 
     resizeRequest = requestAnimationFrame(() => {
+        if (!ctx || !sizeLed) {
+
+            resizeRequest = null;
+
+            return;
+
+        }
+
+
         resizeLed();
         const now = performance.now();
         if (now - lastRender > 16) {
             ctx.clearRect(0, 0, sizeLed.width, sizeLed.height);
-            ctx.drawImage(cacheCanvas, 0, 0);
+            if (cacheCanvas) {
+                ctx.drawImage(cacheCanvas, 0, 0);
+            }
             lastRender = now;
         }
         resizeRequest = null;
@@ -1910,7 +1922,8 @@ function clearReferenceSite() {
     referenceSiteLink.innerHTML = "";
 }
 
-tittle.addEventListener("pointerup", () => {
+const tittle = document.getElementById("tittle");
+tittle?.addEventListener("pointerup", () => {
     tittle.style.backgroundColor = "white";
 });
 
