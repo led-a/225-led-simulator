@@ -1805,44 +1805,6 @@ function requestResizeRender() {
     });
 }
 
-const sidebar = document.getElementById("sidebar");
-const resizer = document.getElementById("resizer");
-
-let dragging = false;
-let startX;
-let startWidth;
-
-resizer.addEventListener("mousedown", (e) => {
-    dragging = true;
-    startX = e.clientX;
-    startWidth = sidebar.offsetWidth;
-});
-
-let lastRender = 0;
-
-document.addEventListener("mousemove", (e) => {
-    if (!dragging) return;
-
-    const dx = e.clientX - startX;
-    let width = startWidth + dx;
-
-    width = Math.max(260, Math.min(width, 1700));
-    sidebar.style.width = width + "px";
-
-    resizeLed();
-    resizeButtonText();
-    const now = performance.now();
-    if (now - lastRender > 16) {
-        ctx.clearRect(0, 0, sizeLed.width, sizeLed.height);
-        ctx.drawImage(cacheCanvas, 0, 0);
-        lastRender = now;
-    }
-});
-
-document.addEventListener("mouseup", () => {
-    dragging = false;
-});
-
 document.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("touchstart", () => {
         btn.classList.add("tap");
@@ -1876,11 +1838,11 @@ document.querySelectorAll(".numberInput").forEach((container) => {
         repeatTimer = null;
     }
 
-    plus.addEventListener("pointerdown", () => {
+    plus?.addEventListener("pointerdown", () => {
         startChanging(() => input.stepUp());
     });
 
-    minus.addEventListener("pointerdown", () => {
+    minus?.addEventListener("pointerdown", () => {
         startChanging(() => input.stepDown());
     });
 
@@ -2025,17 +1987,18 @@ scrollCheck.addEventListener("change", () => {
     }
 });
 
+const verticalSlideCheckbox = document.getElementById("verticalSlideCheckbox");
 const vCheck = document.getElementById("verticalSlideCheck");
 const vCheck2 = document.getElementById("verticalSlideCheck2");
-vCheck.addEventListener("change", () => {
+vCheck?.addEventListener("change", () => {
     vCheck2.checked = false;
 });
-vCheck2.addEventListener("change", () => {
+vCheck2?.addEventListener("change", () => {
     vCheck.checked = false;
 });
 
 const choppyScrollCheck = document.getElementById("choppyScrollCheck");
-choppyScrollCheck.addEventListener("change", () => {
+choppyScrollCheck?.addEventListener("change", () => {
     if (choppyScrollCheck.checked) {
         choppyScroll = true;
     } else {
@@ -2047,7 +2010,7 @@ const ledAgingCheck = document.getElementById("ledAgingCheck");
 const ledAgingLebel = document.getElementById("ledAgingLebel");
 const setLedAgingLebel = document.getElementById("setLedAgingLebel");
 const ledAgingLebelValue = document.getElementById("ledAgingLebelValue");
-ledAgingCheck.addEventListener("change", () => {
+ledAgingCheck?.addEventListener("change", () => {
     if (ledAgingCheck.checked) {
         isLedAging = true;
         setLedAgingLebel.hidden = false;
@@ -2057,12 +2020,12 @@ ledAgingCheck.addEventListener("change", () => {
     }
 });
 
-ledAgingLebel.addEventListener("input", () => {
+ledAgingLebel?.addEventListener("input", () => {
     ledAgingLebelValue.textContent = ledAgingLebel.value;
 });
 
 const displayVerticalSlideBtn = document.getElementById("displayVerticalSlideBtn") ;
-displayVerticalSlideBtn.addEventListener("click", () => {
+displayVerticalSlideBtn?.addEventListener("click", () => {
     if (isDisplayVerticalSlide === false) {
         isDisplayVerticalSlide = true;
         displayVerticalSlideBtn.textContent = "縦スライド設定を非表示にする";
@@ -2227,7 +2190,7 @@ if (document.readyState === "loading") {
 
 
 const animationCheck = document.getElementById("animationCheck");
-animationCheck.addEventListener("change", () => {
+animationCheck?.addEventListener("change", () => {
     if (animationCheck.checked) {
         nexAnimation = true;
     } else {
