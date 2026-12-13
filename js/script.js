@@ -1905,16 +1905,29 @@ function clearExplanation() {
 }
 
 function setReferenceSite() {
-    document.getElementById("referenceSite").hidden = false;
+    const referenceSite = document.getElementById("referenceSite");
     const referenceSiteLink = document.getElementById("referenceSiteLink");
+    if (!referenceSite || !referenceSiteLink) return;
+
+    referenceSiteLink.innerHTML = "";
+
+    if (!Array.isArray(siteData) || siteData.length === 0) {
+        referenceSite.hidden = true;
+        return;
+    }
 
     siteData.forEach((element) => {
+        if (!element || !element.link || !element.name) return;
+
         const a = document.createElement("a");
         a.href = element.link;
         a.textContent = element.name;
         a.target = "_blank";
+        a.rel = "noopener noreferrer";
         referenceSiteLink.appendChild(a);
     });
+
+    referenceSite.hidden = referenceSiteLink.childElementCount === 0;
 }
 
 function clearReferenceSite() {
@@ -2095,112 +2108,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
-
-function setupTitleScrollAnimation() {
-    const title = document.getElementById("tittle");
-    if (!title) return;
-
-    if (title.dataset.scrollAnimationReady === "true") return;
-    title.dataset.scrollAnimationReady = "true";
-
-    title.classList.add("scroll-fade-title");
-
-    const mobileQuery = window.matchMedia("(max-width: 768px)");
-    let frameId = 0;
-    let latestTarget = null;
-
-    function getScrollTop(target) {
-        if (
-            target instanceof Element &&
-            target !== document.documentElement &&
-            target !== document.body &&
-            target.scrollHeight > target.clientHeight + 1
-        ) {
-            return target.scrollTop;
-        }
-
-        return Math.max(
-            window.scrollY || 0,
-            document.documentElement.scrollTop || 0,
-            document.body.scrollTop || 0
-        );
-    }
-
-    function updateTitle(target = null) {
-        const isMobileSimulator =
-            mobileQuery.matches &&
-            document.body.classList.contains("simulatorMode");
-
-        if (isMobileSimulator) {
-            title.style.opacity = "1";
-            title.style.transform = "none";
-            title.style.pointerEvents = "auto";
-            return;
-        }
-
-        const scrollTop = getScrollTop(target);
-
-        const progress = Math.min(
-            1,
-            Math.max(0, scrollTop / 360)
-        );
-
-        title.style.opacity = String(1 - progress);
-        title.style.transform =
-            `translateY(${-16 * progress}px)`;
-
-        title.style.pointerEvents =
-            progress >= 1 ? "none" : "";
-    }
-
-    function onScroll(event) {
-        latestTarget = event.target;
-
-        if (frameId) return;
-
-        frameId = requestAnimationFrame(() => {
-            frameId = 0;
-            updateTitle(latestTarget);
-        });
-    }
-
-    window.addEventListener("scroll", onScroll, {
-        passive: true
-    });
-
-    document.addEventListener("scroll", onScroll, {
-        passive: true,
-        capture: true
-    });
-
-    window.addEventListener("resize", () => {
-        updateTitle(latestTarget);
-    }, { passive: true });
-
-    const observer = new MutationObserver(() => {
-        updateTitle();
-
-        requestAnimationFrame(() => updateTitle());
-    });
-
-    observer.observe(document.body, {
-        attributes: true,
-        attributeFilter: ["class"]
-    });
-
-    updateTitle();
-}
-
-if (document.readyState === "loading") {
-    document.addEventListener(
-        "DOMContentLoaded",
-        setupTitleScrollAnimation,
-        { once: true }
-    );
-} else {
-    setupTitleScrollAnimation();
-}
-
 
 const animationCheck = document.getElementById("animationCheck");
 animationCheck?.addEventListener("change", () => {
