@@ -309,3 +309,19 @@ button:active, button.tap {
     display: none !important;
 }
 
+
+
+/* タイトル下の注意書き */
+.disclaimer {
+    margin: 0 16px 8px;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .disclaimer {
+        margin: 0 12px 6px;
+        font-size: 11px;
+    }
+}
