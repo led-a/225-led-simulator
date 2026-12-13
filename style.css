@@ -153,11 +153,18 @@ button:active, button.tap {
 
 @media (max-width: 768px) {
     header {
-        padding: 6px 12px;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        min-height: 32px;
+        padding: 4px 12px;
+        background: #fff;
     }
 
     header h1 {
+        margin: 4px 0;
         font-size: 1.25rem;
+        line-height: 1.2;
     }
 
     .container {
@@ -166,7 +173,7 @@ button:active, button.tap {
 
     main {
         position: sticky;
-        top: 0;
+        top: 32px;
         z-index: 20;
         min-height: 0;
         width: 100%;
