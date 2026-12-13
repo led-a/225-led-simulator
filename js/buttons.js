@@ -1642,7 +1642,7 @@ function setupVehicleUI() {
 
     const verticalSlide = document.getElementById("verticalSlide");
 
-    if (config.hasVerticalSlide === true && config.verticalSlide === true) {
+    if (config.hasVerticalSlide === true) {
         if (verticalSlide) {
             verticalSlide.hidden = false;
             const verticalSlideLabel1 = document.getElementById("verticalSlideLabel1");
@@ -1712,12 +1712,14 @@ function setupVehicleUI() {
     if (displayVerticalSlideBtn) {
         displayVerticalSlideBtn.onclick = null;
 
-        if (config.hasVerticalSlide === true && config.verticalSlide === true) {
+        if (config.hasVerticalSlide === true) {
             displayVerticalSlideBtn.onclick = () => {
                 const activeConfig = config;
                 if (!activeConfig) return;
 
                 isDisplayVerticalSlide = !isDisplayVerticalSlide;
+                const verticalSlideCheckbox = document.getElementById("verticalSlideCheckbox");
+                if (!verticalSlideCheckbox) return;
                 verticalSlideCheckbox.hidden = !isDisplayVerticalSlide;
                 displayVerticalSlideBtn.textContent = isDisplayVerticalSlide
                     ? "縦スライド設定を非表示にする"
