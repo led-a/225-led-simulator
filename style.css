@@ -173,7 +173,7 @@ button:active, button.tap {
 
     main {
         position: sticky;
-        top: 32px;
+        top: 40px;
         z-index: 20;
         min-height: 0;
         width: 100%;
