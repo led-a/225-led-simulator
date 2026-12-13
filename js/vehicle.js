@@ -21,18 +21,6 @@ function createVehicleButtons() {
 
     vehicles.forEach(vehicle => {
         const btn = document.createElement("button");
-        const iconContainer = document.createElement("div");
-        iconContainer.className = "vehicleIcons";
-
-        if (Array.isArray(vehicle.icons)) {
-            vehicle.icons.forEach(icon => {
-                const img = document.createElement("img");
-                img.src = icon;
-                img.className = "vehicleIcon";
-                iconContainer.appendChild(img);
-            });
-        }
-
         const span = document.createElement("span");
         span.textContent = vehicle.name || vehicle.id || "車両";
 
@@ -45,7 +33,7 @@ function createVehicleButtons() {
 
         textContainer.append(span, description);
 
-        btn.append(iconContainer, textContainer);
+        btn.append(textContainer);
 
         btn.addEventListener("click", async () => {
             await selectVehicle(vehicle);
