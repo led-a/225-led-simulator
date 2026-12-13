@@ -1585,3 +1585,356 @@ startScrollBtn.addEventListener("click", () => {
         startDestinationDisplayCycle();
     }
 });
+
+function setupVehicleUI() {
+    if (config.hasType) {
+        document.getElementById("typeGroup").hidden = false;
+        createTypeButtons();
+    } else {
+        document.getElementById("typeGroup").hidden = true;
+    }
+    if (config.hasDestination) {
+        document.getElementById("destinationGroup").hidden = false;
+        createDestinationButtons();
+    } else {
+        document.getElementById("destinationGroup").hidden = true;
+    }
+    if (config.hasInformation) {
+        document.getElementById("informationGroup").hidden = false;
+        createInformationButtons();
+    } else {
+        document.getElementById("informationGroup").hidden = true;
+    }
+    if (config.hasInformation2) {
+        document.getElementById("information2Group").hidden = false;
+        createInformation2Buttons();
+    } else {
+        document.getElementById("information2Group").hidden = true;
+    }
+    if (config.hasLine) {
+        document.getElementById("lineGroup").hidden = false;
+        createLineButtons();
+    } else {
+        document.getElementById("lineGroup").hidden = true;
+    }
+    if (config.hasNext) {
+        document.getElementById("nextModeGroup").hidden = false;
+        createNextModeButtons();
+    } else {
+        document.getElementById("nextModeGroup").hidden = true;
+    }
+    if (config.hasCarNumber) {
+        document.getElementById("carNumberGroup").hidden = false;
+        createCarNumberButtons();
+    } else {
+        document.getElementById("carNumberGroup").hidden = true;
+    }
+    if (config.hasScroll) {
+        document.getElementById("scroll").hidden = false;
+    } else {
+        document.getElementById("scroll").hidden = true;
+    }
+    if (config.hasAnimation) {
+        document.getElementById("animation").hidden = false;
+    } else {
+        document.getElementById("animation").hidden = true;
+    }
+
+    const verticalSlide = document.getElementById("verticalSlide");
+
+    if (config.hasVerticalSlide === true && config.verticalSlide === true) {
+        if (verticalSlide) {
+            verticalSlide.hidden = false;
+            const verticalSlideLabel1 = document.getElementById("verticalSlideLabel1");
+            const verticalSlideLabel2 = document.getElementById("verticalSlideLabel2");
+            if (verticalSlideLabel1) {
+                if (config.hasVerticalSlideLabel1) {
+                    verticalSlideLabel1.hidden = false;
+                } else {
+                    verticalSlideLabel1.hidden = true;
+                }
+            }
+            if (verticalSlideLabel2) {
+                if (config.hasVerticalSlideLabel2) {
+                    verticalSlideLabel2.hidden = false;
+                }else {
+                    verticalSlideLabel2.hidden = true;
+                }
+            }
+            const verticalSlideCheck = document.getElementById("verticalSlideCheck");
+            const verticalSlideCheck2 = document.getElementById("verticalSlideCheck2");
+            const choppyScrollCheck = document.getElementById("choppyScrollCheck");
+            if (config.verticalSlideCheckChecked) {
+                verticalSlideCheck.checked = true;
+            } else {
+                verticalSlideCheck.checked = false;
+            }
+            if (config.verticalSlideCheck2Checked) {
+                verticalSlideCheck2.checked = true;
+            } else {
+                verticalSlideCheck2.checked = false;
+            }
+            if (config.choppyScrollCheckChecked) {
+                choppyScrollCheck.checked = true;
+                choppyScroll = true;
+            } else {
+                choppyScrollCheck.checked = false;
+                choppyScroll = false;
+            }
+        }
+    } else {
+        if (verticalSlide) {
+            verticalSlide.hidden = true;
+            const verticalSlideLabel1 = document.getElementById("verticalSlideLabel1");
+            const verticalSlideLabel2 = document.getElementById("verticalSlideLabel2");
+            if (verticalSlideLabel1) {
+                verticalSlideLabel1.hidden = true;
+            }
+            if (verticalSlideLabel2) {
+                verticalSlideLabel2.hidden = true;
+            }
+            const verticalSlideCheck = document.getElementById("verticalSlideCheck");
+            const verticalSlideCheck2 = document.getElementById("verticalSlideCheck2");
+            const choppyScrollCheck = document.getElementById("choppyScrollCheck");
+            choppyScroll = false;
+            verticalSlideCheck.checked = false;
+            verticalSlideCheck2.checked = false;
+            choppyScrollCheck.checked = false;
+        }
+    }
+
+    const scrollText = document.getElementById("scrollText");
+    scrollText.value = config.scrollLabel;
+
+    resizeButtonText();
+}
+
+function startDestinationDisplayCycle() {
+    if (typeId == null && destinationId == null) return;
+
+    const scrollCheck = document.getElementById("scrollCheck");
+    if (!scrollCheck?.checked) return;
+
+    const type = typeId != null ? getItem("type", typeId) : null;
+    if (type && isTypeFullScreen(type)) return;
+
+    if (renderTimer !== null) {
+        clearTimeout(renderTimer);
+        renderTimer = null;
+    }
+
+    if (verticalSlideAnimationId !== null) {
+        cancelAnimationFrame(verticalSlideAnimationId);
+        verticalSlideAnimationId = null;
+        isVerticalSliding = false;
+    }
+
+    stopScroll();
+    clickStartScrollBtn = true;
+
+    buildSceneList();
+    buildTypeSceneList();
+
+    destinationCycleNormalScene = sceneList.findIndex(
+        s => s.information === "destination" &&
+             s.lang === "ja" &&
+             s.next !== true
+    );
+
+    if (destinationCycleNormalScene < 0) {
+        destinationCycleNormalScene = sceneList.findIndex(
+            s => s.information === "destination" && s.lang === "ja"
+        );
+    }
+
+    destinationCycleInfoScene = sceneList.findIndex(
+        s => typeof s.information === "string" &&
+             s.information.startsWith("information") &&
+             s.lang === "ja"
+    );
+
+    if (destinationCycleNormalScene < 0) {
+        destinationCycleActive = false;
+        console.warn("通常の行先表示シーンが見つかりません");
+        return;
+    }
+
+    destinationCycleActive = true;
+    destinationCyclePhase = "normal";
+    destinationCycleSmallMode = "destination";
+
+    showDestinationCycleScene(destinationCycleNormalScene);
+
+    renderTimer = setTimeout(() => {
+        renderTimer = null;
+        if (!destinationCycleActive) return;
+
+        destinationCyclePhase = "scroll";
+        destinationCycleSmallMode = "destination";
+        informationMode = "destination";
+        render();
+
+        renderTimer = setTimeout(() => {
+            renderTimer = null;
+            if (!destinationCycleActive) return;
+
+            startDestinationCycleSmallSwitch();
+            clickStartScrollBtn = true;
+            startScroll();
+        }, 1500);
+    }, 3000);
+}
+
+function startDestinationCycleSmallSwitch() {
+    if (destinationCycleSmallTimer !== null) {
+        clearInterval(destinationCycleSmallTimer);
+        destinationCycleSmallTimer = null;
+    }
+
+    destinationCycleSmallMode = "destination";
+
+    destinationCycleSmallTimer = setInterval(() => {
+        if (
+            !destinationCycleActive ||
+            destinationCyclePhase !== "scroll" ||
+            scrollId === null
+        ) {
+            clearInterval(destinationCycleSmallTimer);
+            destinationCycleSmallTimer = null;
+            return;
+        }
+
+        if (informationId != null) {
+            destinationCycleSmallMode =
+                destinationCycleSmallMode === "destination"
+                    ? "information"
+                    : "destination";
+        } else {
+            destinationCycleSmallMode = "destination";
+        }
+
+        informationMode = destinationCycleSmallMode;
+        render();
+    }, 3000);
+}
+
+function showDestinationCycleScene(index) {
+    if (index < 0 || !sceneList[index]) return;
+
+    scene = index;
+    typeScene = frame % typeSceneList.length;
+
+    applyScene();
+    applyTypeScene();
+    render();
+
+    frame++;
+}
+
+let renderTimer = null;
+
+function nextScene() {
+    if (config.scroll_normal && destinationCycleActive) {
+        renderTimer = null;
+
+        if (destinationCyclePhase === "information") {
+            destinationCyclePhase = "normal";
+            showDestinationCycleScene(destinationCycleNormalScene);
+
+            renderTimer = setTimeout(() => {
+                renderTimer = null;
+
+                if (!destinationCycleActive) return;
+
+                destinationCyclePhase = "scroll";
+                clickStartScrollBtn = true;
+                startScroll();
+            }, 3000);
+
+            return;
+        }
+
+        return;
+    }
+    buildSceneList();
+    buildTypeSceneList();
+
+    const oldScene = scene;
+    scene = frame % sceneList.length;
+    typeScene = frame % typeSceneList.length;
+
+    applyScene();
+    applyTypeScene();
+
+    const isSlideValid = typeof isVerticalSlideEnabled === "function" && isVerticalSlideEnabled() && sceneList.length > 1 && frame > 0 && oldScene !== scene;
+
+    if (isSlideValid) {
+        const fromCanvas = document.createElement("canvas");
+        fromCanvas.width = cacheCanvas.width;
+        fromCanvas.height = cacheCanvas.height;
+        fromCanvas.getContext("2d").drawImage(cacheCanvas, 0, 0);
+
+        render();
+
+        const checkbox = document.getElementById("verticalSlideCheck");
+        const checkbox2 = document.getElementById("verticalSlideCheck2");
+
+        if (checkbox2.checked) {
+            startVerticalSlideAnimation2(fromCanvas, cacheCanvas, () => {
+                renderTimer = setTimeout(nextScene, 3000);
+            });
+        } else if (checkbox.checked) {
+            startVerticalSlideAnimation(fromCanvas, cacheCanvas, () => {
+                renderTimer = setTimeout(nextScene, 3000);
+            });
+        }
+    } else {
+        render();
+    }
+
+    frame++;
+    if (!isSlideValid) {
+        renderTimer = setTimeout(nextScene, getSceneInterval());
+    }
+}
+
+function getSceneInterval() {
+    if (sceneList.length === 0) return 1000;
+    let sceneInterval = config.sceneInterval;
+    const jaTime = Number(document.querySelector("#jaTime input")?.value || config.jaTime || 3);
+    const enTime = Number(document.querySelector("#enTime input")?.value || config.enTime || 3);
+    const infoTime = Number(document.querySelector("#infoTime input")?.value || config.infoTime || 3);
+    const carNumberTime = Number(document.querySelector("#carNumberTime input")?.value || config.carNumberTime || 3);
+
+    if (config.setSwitchingTime) {
+        const currentScene = sceneList[scene];
+        if (currentScene.information === "carNumber" || currentScene.information === "carNumber_destination") {
+            sceneInterval = carNumberTime * 1000;
+        }
+        if (currentScene.information === "information") {
+            sceneInterval = infoTime * 1000;
+        }
+        if (currentScene.information === "destination" || currentScene.information === "destination_next") {
+            if (currentScene.lang === "ja") sceneInterval = jaTime * 1000;
+            if (currentScene.lang === "en") sceneInterval = enTime * 1000;
+            if (config.isE259 && hasTypeInformation() && hasTypeInformation2()) {
+                if (currentScene.lang === "ja") {
+                    if(typeMode === null) {
+                        sceneInterval = jaTime * 1000;
+                    } else {
+                        sceneInterval = enTime * 1000;
+                    }
+                }
+            }
+        }
+    } else {
+        sceneInterval = config.sceneInterval;
+    }
+    if (config.hasAnimation && nexAnimation === true && informationMode === "animation") {
+        const animationNumber = Object.keys(
+            getItem("animation", "animation")?.view?.normal || {}
+        ).length;
+        sceneInterval = (animationNumber - 2) * config.animationInterval + config.firstAnimationInterval + config.lastAnimationInterval;
+    }
+    return sceneInterval;
+}
