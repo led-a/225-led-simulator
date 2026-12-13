@@ -2258,20 +2258,9 @@ if (messageBoardBtn) messageBoardBtn.addEventListener("click", () => {
     isMessageBoard = true;
     const messageBoard = document.getElementById("messageBoard");
     const simulator = document.getElementById("simulator");
-    const departureBoard = document.getElementById("departureBoard");
-    if (departureBoard) departureBoard.hidden = true;
-    if (simulator) simulator.hidden = true;
+if (simulator) simulator.hidden = true;
     if (messageBoard) messageBoard.hidden = false;
     resizeMessageBoardLED();
-});
-const departureBoardBtn = document.getElementById("departureBoardBtn");
-if (departureBoardBtn) departureBoardBtn.addEventListener("click", async () => {
-    isDepartureBoard = true;
-    const messageBoard = document.getElementById("messageBoard");
-    const simulator = document.getElementById("simulator");
-    if (messageBoard) messageBoard.hidden = true;
-    if (simulator) simulator.hidden = false;
-    await selectDepartureBoard();
 });
 
 const timeCheck = document.getElementById("timeCheck");
@@ -2319,74 +2308,6 @@ const mbScrollCanvas = document.createElement("canvas");
 const mbScrollSourceCanvas = document.createElement("canvas");
 
 const mbOutputContext = messageBoardLedPreview?.getContext("2d");
-
-let mbClockFont16 = null;
-let mbClockFont24 = null;
-
-async function loadMessageBoardClockFonts() {
-    async function loadFont(path, size) {
-        const response = await fetch(
-            new URL(path, document.baseURI)
-        );
-
-        if (!response.ok) {
-            throw new Error(
-                `フォント読み込み失敗: ${path} (${response.status})`
-            );
-        }
-
-        const font = await response.json();
-
-        if (
-            font.width !== size ||
-            font.height !== size ||
-            !font.glyphs
-        ) {
-            throw new Error(
-                `${path} のwidth・height・glyphsを確認してください`
-            );
-        }
-
-        for (const character of "0123456789:") {
-            const rows = font.glyphs[character];
-
-            if (!Array.isArray(rows) || rows.length !== size) {
-                throw new Error(
-                    `${path}: 文字「${character}」のデータがありません`
-                );
-            }
-
-            for (const row of rows) {
-                if (
-                    typeof row !== "string" ||
-                    !/^[0-9a-fA-F]+$/.test(row) ||
-                    row.length !== size / 4
-                ) {
-                    throw new Error(
-                        `${path}: 文字「${character}」の行データが不正です`
-                    );
-                }
-            }
-        }
-
-        return font;
-    }
-
-    const [font16, font24] = await Promise.all([
-        loadFont("fonts/clock16.json", 16),
-        loadFont("fonts/clock24.json", 24)
-    ]);
-
-    mbClockFont16 = font16;
-    mbClockFont24 = font24;
-
-    return true;
-}
-
-const mbClockFontsReady = loadMessageBoardClockFonts().catch(error => {
-    console.error("時刻用JSONフォントを読み込めませんでした:", error);
-    return false;
-});
 
 const mbTextCanvas = document.createElement("canvas");
 mbTextCanvas.width = MB_WIDTH;
@@ -2497,22 +2418,24 @@ function drawMessageBoardClockBitmap(font, displayWidth, top, areaHeight) {
     }
 }
 
+function drawMessageBoardClockText(fontSize, top, areaHeight) {
+    const ctx = mbTextContext;
+    if (!ctx) return;
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `bold ${fontSize}px monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(getMessageBoardTime(), MB_WIDTH / 2, top + areaHeight / 2);
+    ctx.restore();
+}
+
 function drawMessageBoardClockLarge() {
-    drawMessageBoardClockBitmap(
-        mbClockFont24,
-        24,
-        0,
-        MB_HEIGHT
-    );
+    drawMessageBoardClockText(24, 0, MB_HEIGHT);
 }
 
 function drawMessageBoardClockSmall() {
-    drawMessageBoardClockBitmap(
-        mbClockFont16,
-        16,
-        0,
-        16
-    );
+    drawMessageBoardClockText(14, 16, 16);
 }
 
 function createMessageBoardScrollCanvas() {
@@ -2764,17 +2687,7 @@ async function startMessageBoardScroll() {
 
     mbScrollActive = false;
 
-    if (timeCheck?.checked) {
-        const fontsLoaded = await mbClockFontsReady;
-
-        if (!fontsLoaded) {
-            console.error("時刻用JSONフォントを確認してください。");
-            drawMessageBoardFrame();
-            return;
-        }
-    }
-
-    createMessageBoardScrollCanvas();
+createMessageBoardScrollCanvas();
 
     mbScrollPixelX = MB_CANVAS_WIDTH;
     mbPreviousFrameTime = 0;
@@ -2828,10 +2741,6 @@ setInterval(() => {
 }, 1000);
 
 drawMessageBoardFrame();
-
-mbClockFontsReady.then(() => {
-    drawMessageBoardFrame();
-});
 
 function resizeMessageBoardLED() {
     const canvas = messageBoardLedPreview;

@@ -4,6 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>LED方向幕シミュレーター</title>
+	<link rel="icon" href="favicon.svg" type="image/svg+xml">
 	<link rel="stylesheet" href="style.css">
     </head>
 
@@ -148,142 +149,6 @@
 						<div id="referenceSiteLink"></div>
 					</div>
 				</aside>
-				<div id="departureBoard" hidden>
-					<aside id="departureBoardSidebar">
-						<div id="departureBoardLayoutModeSelector" role="group" aria-label="レイアウトの選択方式">
-							<button type="button" id="departureBoardCustomModeButton" class="active" aria-pressed="true">カスタム選択</button>
-							<button type="button" id="departureBoardStationModeButton" aria-pressed="false">実在駅のレイアウトから選択</button>
-						</div>
-						<div id="departureBoardCustomModePanel">
-						<h3>レイアウト編集</h3>
-						<div class="departureBoardFrameSettings">
-						<label>
-							横マス数
-							<input id="departureBoardFrameWidth" type="number" min="8" max="27" step="1" value="12">
-						</label>
-						<label>
-							縦マス数
-							<input id="departureBoardFrameHeight" type="number" min="1" max="3" step="1" value="2">
-						</label>
-						<div id="departureBoardFrameSizeError" hidden></div>
-					</div>
-						<div id="departureBoardLayoutGridScroll">
-							<div id="departureBoardDisplayManager">
-								<div id="departureBoardDisplayTabs"></div>
-								<div class="departureBoardDisplayActions">
-									<button type="button" id="departureBoardAddDisplayButton">
-										＋ 表示を追加
-									</button>
-									<button type="button" id="departureBoardDuplicateDisplayButton">
-										表示を複製
-									</button>
-									<button type="button" id="departureBoardDisplayPlaybackButton">
-										▶ 表示切替開始
-									</button>
-								</div>
-							</div>
-							<div id="departureBoardDisplayFrameShell">
-								<div id="departureBoardDisplayLeftSettings">
-									<label for="departureBoardDisplayLanguage">
-										デフォルト言語
-									</label>
-									<select id="departureBoardDisplayLanguage">
-										<option value="ja">日本語</option>
-										<option value="en">英語</option>
-										<option value="auto">自動切り替え</option>
-									</select>
-								</div>
-								<div id="departureBoardLayoutGrid"></div>
-							</div>
-						</div>
-						<p id="departureBoardLayoutPosition">
-							配置先：未選択
-						</p>
-						<div id="departureBoardItemClipboardControls" hidden>
-							<button type="button" id="departureBoardItemCopyButton">
-								項目をコピー
-							</button>
-							<button type="button" id="departureBoardItemPasteButton">
-								項目を貼り付け
-							</button>
-						</div>
-						<div id="departureBoardDisplayRightSettings">
-							<label for="departureBoardDisplayDuration">
-								表示時間
-							</label>
-							<input type="number" id="departureBoardDisplayDuration" min="0.01" max="120" step="0.01" value="6">
-							<span>秒</span>
-							<div class="departureBoardBlinkSettings">
-								<label for="departureBoardBlinkOnTime">
-									点滅時の点灯時間
-								</label>
-								<input type="number" id="departureBoardBlinkOnTime" min="0.01" step="0.01">
-								<span>秒</span>
-								<label for="departureBoardBlinkOffTime">
-									点滅時の無点灯時間
-								</label>
-								<input type="number" id="departureBoardBlinkOffTime" min="0.01" step="0.01">
-								<span>秒</span>
-							</div>
-							<button type="button" id="departureBoardDeleteDisplayButton" class="danger">
-								× 表示を削除
-							</button>
-						</div>
-						<div id="departureBoardError" hidden></div>
-						<h2>発車標設定</h2>
-						<section id="departureBoardItems">
-							<h3>表示項目</h3>
-
-							<div id="departureBoardItemButtons"></div>
-							<div id="departureBoardChoices" hidden>
-								<button id="departureBoardBackButton">戻る</button>
-								<div id="departureBoardChoiceButtons"></div>
-							</div>
-							<h3 id="departureBoardSelectedItemsLabel" hidden>選択中の項目</h3>
-							<div id="departureBoardSelectedItems"></div>
-							<div id="departureBoardOptionGroups">
-								<label id="timeSettingsError" hidden></label>
-							</div>
-						</section>
-						</div>
-						<section id="departureBoardStationModePanel" hidden>
-							<h3>実在駅のレイアウト</h3>
-							<label for="departureBoardStationLayoutSelect">駅を選択</label>
-							<select id="departureBoardStationLayoutSelect" disabled>
-								<option value="">駅の一覧を読み込んでいます...</option>
-							</select>
-							<label for="departureBoardStationPlatformSelect">番線を選択</label>
-							<select id="departureBoardStationPlatformSelect" disabled>
-								<option value="">駅を選択してください</option>
-							</select>
-							<label for="departureBoardStationDisplaySelect">表示を選択</label>
-							<select id="departureBoardStationDisplaySelect" disabled>
-								<option value="">番線を選択してください</option>
-							</select>
-							<label for="departureBoardStationDepartureSelect">時刻表から列車を選択</label>
-							<select id="departureBoardStationDepartureSelect" disabled>
-								<option value="">駅を選択してください</option>
-							</select>
-							<label for="departureBoardStationTimetableAutoCheck">
-								<input type="checkbox" id="departureBoardStationTimetableAutoCheck" checked>
-								現在時刻に合わせて列車を自動更新
-							</label>
-							<p id="departureBoardStationTimetableMessage" role="status">駅を選択すると時刻表を読み込みます。</p>
-							<p id="departureBoardStationLayoutMessage" role="status">駅のレイアウト一覧を読み込みます。</p>
-						<label>
-							接近案内開始（時刻の何秒前）
-							<input
-								type="number"
-								id="approachLeadTime"
-								min="1"
-								max="300"
-								step="1"
-								value="15"
-							>
-						</label>
-						</section>
-					</aside>
-				</div>
 
 				<div id="resizer"></div>
 
@@ -330,7 +195,6 @@
 	<script src="js/display.js"></script>
 	<script src="js/render.js"></script>
 	<script src="js/vehicle.js"></script>
-	<script src="js/departureBoard.js"></script>
     <script src="js/script.js"></script>
     </body>
 </html>
