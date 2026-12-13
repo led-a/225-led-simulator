@@ -77,7 +77,7 @@ async function selectVehicle(vehicle) {
         selectedVehicle = vehicle;
 
         try {
-            await showScreenSmoothly(simulator, vehicleSelector);
+            simulator.hidden = false;
 
             await loadConfig();
 
@@ -123,7 +123,7 @@ async function selectVehicle(vehicle) {
             if (typeof triggerAutoTransfer === "function") {
                 triggerAutoTransfer();
             }
-            document.getElementById("displayLog").hidden = true;
+            
         } finally {
             delete simulator.dataset.loadingVehicle;
         }
@@ -342,7 +342,14 @@ window.loadConfig = loadConfig;
 window.selectVehicle = selectVehicle;
 window.initVehicles = initVehicles;
 
-window.vehiclesReady = initVehicles();
+window.vehiclesReady = initVehicles().then(async () => {
+    // この構成では vehicles/vehicles.json の1件を起動時に自動選択する。
+    // E259系専用版などへ流用するときは vehicles/ 以下のデータと一覧を差し替える。
+    if (!Array.isArray(vehicles) || vehicles.length !== 1) {
+        throw new Error("vehicles/vehicles.json には使用する車両を1件だけ登録してください。");
+    }
+    await selectVehicle(vehicles[0]);
+});
 
 let prefectureData = [];
 let companyData = [];

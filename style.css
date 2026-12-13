@@ -196,3 +196,21 @@ button:active, button.tap {
     body { font-size: 18px; }
     button { font-size: 18px; }
 }
+
+/* 初期画面をシミュレーターにする。既存の色・装飾は維持。 */
+#simulator { display:block; width:100%; min-height:0; flex:1 1 auto; }
+#simulator[hidden], #departureBoard[hidden], #messageBoard[hidden] { display:none !important; }
+#tittle { cursor:default; }
+@media (min-width:769px) {
+    #simulator .container { flex-direction:row; align-items:stretch; min-height:calc(100vh - 64px); }
+    #simulator main { order:2; flex:1 1 auto; min-width:0; min-height:400px; }
+    #simulator #sidebar, #departureBoardSidebar, #messageBoardSidebar {
+        order:1; display:block; flex:0 0 360px; width:360px;
+        max-height:calc(100vh - 64px); overflow-y:auto;
+    }
+}
+@media (max-width:768px) {
+    #simulator .container { flex-direction:column; }
+    #simulator main { position:sticky; top:0; z-index:20; }
+    #simulator #sidebar, #departureBoardSidebar, #messageBoardSidebar { display:block; order:2; width:100%; }
+}

@@ -86,31 +86,22 @@ const departureBoardCategoryPaths = {
 };
 
 async function selectDepartureBoard() {
-    const vehicleSelector = document.getElementById("vehicleSelector");
     const departureBoard = document.getElementById("departureBoard");
     const simulator = document.getElementById("simulator");
     const directionSidebar = document.getElementById("sidebar");
-    radius = 2.5;
-    pitch = 6;
-    if (!vehicleSelector || !simulator || !directionSidebar || !departureBoard) {
-        console.error("画面が見つかりません");
-        return;
-    }
+    if (!simulator || !directionSidebar || !departureBoard) return;
     if (simulator.dataset.loadingDepartureBoard === "true") return;
     simulator.dataset.loadingDepartureBoard = "true";
-
     try {
         document.body.classList.add("simulatorMode");
         isDepartureBoard = true;
         clearInterval(scrollTimer);
         scrollTimer = null;
-        await showScreenSmoothly(simulator, vehicleSelector);
         directionSidebar.hidden = true;
         departureBoard.hidden = false;
         ensureDepartureBoardDisplayUI();
-        const canvas = document.getElementById("led");
-        const ctx = canvas.getContext("2d");
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        radius = 2.5;
+        pitch = 6;
         sizeLed.width = departureBoardFrameWidth * 96;
         sizeLed.height = departureBoardFrameHeight * 96;
         cacheCanvas.width = sizeLed.width;
@@ -118,7 +109,6 @@ async function selectDepartureBoard() {
         slideTransitionCanvas.width = sizeLed.width;
         slideTransitionCanvas.height = sizeLed.height;
         isDepartureBoardActive = true;
-        setVehicleSelectButton();
         await loadDepartureBoardFont();
         await loadDepartureBoardTimeFont();
         renderDepartureBoard();
@@ -138,7 +128,6 @@ async function selectDepartureBoard() {
     }
     departureBoardCatalogReady = true;
     updateDepartureBoardStationSelectAvailability();
-
     renderDepartureBoardItemButtons();
     renderDepartureBoardOptionGroups();
     renderDepartureBoard();

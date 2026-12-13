@@ -1915,192 +1915,6 @@ document.querySelectorAll(".numberInput").forEach((container) => {
     document.addEventListener("pointercancel", stopChanging);
 });
 
-const tittle = document.getElementById("tittle");
-tittle.addEventListener("click", returnToVehicleSelector);
-
-
-async function returnToVehicleSelector() {
-    const returningFromMessageBoard = isMessageBoard;
-    const returningFromDepartureBoard = isDepartureBoard;
-
-    const simulatorForGuard = document.getElementById("simulator");
-    const messageBoardForGuard = document.getElementById("messageBoard");
-    const departureBoardForGuard = document.getElementById("departureBoard");
-
-    if (
-        simulatorForGuard?.dataset.returning === "true" ||
-        messageBoardForGuard?.dataset.returning === "true" ||
-        departureBoardForGuard?.dataset.returning === "true"
-    ) {
-        return;
-    }
-
-    if (!returningFromMessageBoard && !returningFromDepartureBoard) {
-        const simulator = document.getElementById("simulator");
-        const vehicleSelector = document.getElementById("vehicleSelector");
-
-        if (!simulator || !vehicleSelector) return;
-
-        if (simulator.dataset.returning === "true") return;
-        simulator.dataset.returning = "true";
-
-        const hideIds = [
-            "scrollText",
-            "startScrollBtn",
-            "referenceSite",
-            "explanation",
-            "jaTime",
-            "enTime",
-            "infoTime",
-            "carNumberTime",
-            "setLedAgingLebel",
-            "verticalSlideCheckbox",
-            "animation"
-        ];
-
-        try {
-            await showScreenSmoothly(
-                vehicleSelector,
-                simulator,
-                () => {
-                    initSimulator();
-                    clearReferenceSite();
-                    clearExplanation();
-
-                    hideIds.forEach(id => {
-                        const element = document.getElementById(id);
-                        if (element) element.hidden = true;
-                    });
-
-                    const resetCheckboxes = [
-                        "scrollCheck",
-                        "choppyScrollCheck",
-                        "ledAgingCheck"
-                    ];
-
-                    resetCheckboxes.forEach(id => {
-                        const element = document.getElementById(id);
-                        if (element) element.checked = false;
-                    });
-
-                    const agingLevel =
-                        document.getElementById("ledAgingLebel");
-                    const agingValue =
-                        document.getElementById("ledAgingLebelValue");
-                    const verticalSlideButton =
-                        document.getElementById("displayVerticalSlideBtn");
-
-                    if (agingLevel) agingLevel.value = 3;
-                    if (agingValue) agingValue.textContent = "3";
-
-                    if (verticalSlideButton) {
-                        verticalSlideButton.textContent =
-                            "縦スライド設定を表示する";
-                    }
-
-                    isDisplayVerticalSlide = false;
-                    isLedAging = false;
-                    choppyScroll = false;
-                    clickTypeBtn = false;
-                    typeScroll = false;
-                    destinationScroll = false;
-
-                    typeScrollId = null;
-                    destinationScrollId = null;
-                    scrollSpeed = 450;
-                    typeDestinationScrollAnimationId = null;
-
-                    stopTypeScroll("ja");
-                    stopTypeScroll("en");
-                    stopDestinationScroll("ja");
-                    stopDestinationScroll("en");
-
-                    resetDestinationCycle();
-
-                    document.body.classList.remove("simulatorMode");
-                }
-            );
-        } finally {
-            delete simulator.dataset.returning;
-        }
-    } else if (returningFromMessageBoard) {
-        const messageBoard = document.getElementById("messageBoard");
-        const vehicleSelector = document.getElementById("vehicleSelector");
-
-        if (!messageBoard || !vehicleSelector) return;
-
-        if (messageBoard.dataset.returning === "true") return;
-        messageBoard.dataset.returning = "true";
-
-        const hideIds = [
-            "messageBoardScrollText",
-            "startMessageBoardScrollBtn"
-        ];
-
-        try {
-            const transitionPromise = showScreenSmoothly(
-                vehicleSelector,
-                messageBoard,
-                () => {
-                    hideIds.forEach(id => {
-                        const element = document.getElementById(id);
-                        if (element) element.hidden = true;
-                    });
-
-                    const resetCheckboxes = [
-                        "timeCheck",
-                        "messageBoardScrollCheck"
-                    ];
-
-                    resetCheckboxes.forEach(id => {
-                        const element = document.getElementById(id);
-                        if (element) element.checked = false;
-                    });
-                }
-            );
-
-            isMessageBoard = false;
-
-            await transitionPromise;
-        } finally {
-            delete messageBoard.dataset.returning;
-        }
-    } else {
-        isDepartureBoardActive = false;
-        const departureBoard = document.getElementById("departureBoard");
-        const directionSidebar = document.getElementById("sidebar");
-        const vehicleSelector = document.getElementById("vehicleSelector");
-
-        if (!departureBoard || !directionSidebar || !vehicleSelector) return;
-
-        if (departureBoard.dataset.returning === "true") return;
-        departureBoard.dataset.returning = "true";
-
-        try {
-            await showScreenSmoothly(
-                vehicleSelector,
-                document.getElementById("simulator"),
-                () => {
-                    // 発車標画面を非表示
-                    departureBoard.hidden = true;
-
-                    // 方向幕のサイドバーを再表示
-                    directionSidebar.hidden = false;
-
-                    // 発車標モードを解除
-                    isDepartureBoard = false;
-
-                    // シミュレーター用のクラスを解除
-                    document.body.classList.remove("simulatorMode");
-                }
-            );
-        } finally {
-            delete departureBoard.dataset.returning;
-        }
-    }
-}
-
-
 function resetDestinationCycle() {
     if (destinationScrollTimer !== null) {
         clearTimeout(destinationScrollTimer);
@@ -2321,15 +2135,6 @@ displayVerticalSlideBtn.addEventListener("click", () => {
     }
 });
 
-const debugConsole = document.getElementById("debugConsole");
-const displayLog = document.getElementById("displayLog");
-
-displayLog.addEventListener("click", () => {
-    isDisplayLog = !isDisplayLog;
-    debugConsole.hidden = !isDisplayLog;
-    displayLog.textContent = isDisplayLog ? "ログを非表示にする" : "ログを表示する";
-});
-
 document.addEventListener("DOMContentLoaded", () => {
     const toggleLedSettingsBtn = document.getElementById("toggleLedSettingsBtn");
     const ledSettings = document.getElementById("ledSettings");
@@ -2447,36 +2252,27 @@ if (document.readyState === "loading") {
     setupTitleScrollAnimation();
 }
 
-const messageBoardBtn = document.getElementById("messageBoardBtn");
-messageBoardBtn.addEventListener("click", async () => {
-    isMessageBoard = true;
-    await startMessageBoard();
-});
 
+const messageBoardBtn = document.getElementById("messageBoardBtn");
+if (messageBoardBtn) messageBoardBtn.addEventListener("click", () => {
+    isMessageBoard = true;
+    const messageBoard = document.getElementById("messageBoard");
+    const simulator = document.getElementById("simulator");
+    const departureBoard = document.getElementById("departureBoard");
+    if (departureBoard) departureBoard.hidden = true;
+    if (simulator) simulator.hidden = true;
+    if (messageBoard) messageBoard.hidden = false;
+    resizeMessageBoardLED();
+});
 const departureBoardBtn = document.getElementById("departureBoardBtn");
-departureBoardBtn.addEventListener("click", async () => {
+if (departureBoardBtn) departureBoardBtn.addEventListener("click", async () => {
     isDepartureBoard = true;
+    const messageBoard = document.getElementById("messageBoard");
+    const simulator = document.getElementById("simulator");
+    if (messageBoard) messageBoard.hidden = true;
+    if (simulator) simulator.hidden = false;
     await selectDepartureBoard();
 });
-
-async function startMessageBoard() {
-    const vehicleSelector = document.getElementById("vehicleSelector");
-    const messageBoard = document.getElementById("messageBoard");
-
-    if (!vehicleSelector || !messageBoard) return;
-
-    if (messageBoard.dataset.transitioning === "true") return;
-    messageBoard.dataset.transitioning = "true";
-
-    try {
-        await showScreenSmoothly(messageBoard, vehicleSelector);
-        setVehicleSelectButton();
-
-        requestAnimationFrame(resizeMessageBoardLED);
-    } finally {
-        delete messageBoard.dataset.transitioning;
-    }
-}
 
 const timeCheck = document.getElementById("timeCheck");
 const messageBoardScrollCheck = document.getElementById("messageBoardScrollCheck");

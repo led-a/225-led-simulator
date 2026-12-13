@@ -5,17 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>LED方向幕シミュレーター</title>
 	<link rel="stylesheet" href="style.css">
-	<link rel="manifest" href="manifest.json">
-	<link rel="stylesheet" href="leaflet/leaflet.css">
     </head>
-
-	<script>
-	if ("serviceWorker" in navigator) {
-	    window.addEventListener("load", () => {
-	        navigator.serviceWorker.register("./sw.js");
-	    });
-	}
-	</script>
 
     <body>
 
@@ -27,64 +17,12 @@
         	<h1 class="scroll-fade-title">LED方向幕シミュレーター</h1>
     	</header>
 
-		<div id="vehicleSelector">
 
-			<div id="otherFunctionBtn">
-				<button id="messageBoardBtn">電光掲示板を表示</button>
-				<button id="departureBoardBtn">発車標を表示</button>
-			</div>
-			<label id="vehicleSelectMethodLabel" for="vehicleSelectMethod">車両の選択方法</label>
-			<select id="vehicleSelectMethod">
-				<option value="list">リストから選択</option>
-				<option value="prefecture">都道府県から選択</option>
-				<option value="company">会社から選択</option>
-				<option value="grid" hidden>地図上から選択</option>
-			</select>
-			<div id="vehicleSearchArea">
-				<input
-					type="search"
-					id="vehicleSearchInput"
-					placeholder="🔍車両名で検索"
-					autocomplete="off"
-				>
-				<div id="vehicleSearchResults"></div>
-			</div>
-			<div id="vehicleSelect" class="selectGroup"></div>
-			<div id="map" hidden>
-				<div id="linePanel" hidden>
-					<button id="closeLinePanel">×</button>
-					<h2 id="selectedLineName"></h2>
-
-					<div id="lineVehicleList"></div>
-				</div>
-			</div>
-			<div id="vehiclePrefectureSearchArea" hidden>
-			    <input
-			        type="search"
-			        id="vehiclePrefectureSearchInput"
-			        placeholder="🔍車両名・都道府県名で検索"
-			        autocomplete="off"
-			    >
-			    <div id="vehiclePrefectureSearchResults"></div>
-			</div>
-
-			<div id="vehicleCompanySearchArea" hidden>
-			    <input
-			        type="search"
-			        id="vehicleCompanySearchInput"
-			        placeholder="🔍会社名で検索"
-			        autocomplete="off"
-			    >
-			    <div id="vehicleCompanySearchResults"></div>
-			</div>
-			<div id="prefectureList" hidden></div>
-			<div id="companyList" hidden></div>
-		</div>
 		<div id="cacheNotice" hidden>
     		キャッシュの保存が完了しました
 		</div>
 
-		<div id="simulator" hidden>
+		<div id="simulator">
 			<div class="container">
 				<aside id="sidebar">
 					<div id="setTime">
@@ -209,9 +147,6 @@
 						<label>一部の再現ドットは、以下のサイトに掲載されている再現画像を参考にドット打ちさせていただきました。</label>
 						<div id="referenceSiteLink"></div>
 					</div>
-
-					<button id="vehicleSelectButton" class="backVehicleSelector">車両選択に戻る</button>
-					<button id="displayLog" hidden>ログを表示</button>
 				</aside>
 				<div id="departureBoard" hidden>
 					<aside id="departureBoardSidebar">
@@ -347,7 +282,6 @@
 							>
 						</label>
 						</section>
-						<button id="departureBoardVehicleSelectButton" class="backVehicleSelector">車両選択に戻る</button>
 					</aside>
 				</div>
 
@@ -374,7 +308,6 @@
 					<textarea id="messageBoardScrollText" hidden></textarea>
 					<button id="startMessageBoardScrollBtn" hidden>スクロール更新</button>
 				</div>
-				<button id="messageBoardVehicleSelectButton" class="backVehicleSelector">車両選択に戻る</button>
 			</aside>
 			<main>
 				<div class="ledFrame">
@@ -385,8 +318,6 @@
 
         <footer id="status">
         </footer>
-		<div id="debugConsole" hidden>
-			<div>デバッグコンソール</div>
 			<button onclick="document.getElementById('debugLog').textContent = ''">ログを消去</button>
 			<pre id="debugLog"></pre>
 		</div>
@@ -401,7 +332,5 @@
 	<script src="js/vehicle.js"></script>
 	<script src="js/departureBoard.js"></script>
     <script src="js/script.js"></script>
-	<script src="leaflet/leaflet.js"></script>
-	<script src="js/map.js"></script>
     </body>
 </html>
