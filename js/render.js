@@ -25,11 +25,7 @@ function isVerticalSlideEnabled() {
 
 function render(animationNumber) {
     console.log(sceneList[scene]);
-    if (isDepartureBoardActive) {
-        renderDepartureBoard();
-        return;
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
 
     if (

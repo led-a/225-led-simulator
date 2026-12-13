@@ -1473,12 +1473,6 @@ function setSelected(container, button) {
         .forEach(b => b.classList.remove("selected"));
     button.classList.add("selected");
 }
-function setVehicleSelectButton() {
-    document.querySelectorAll(".backVehicleSelector").forEach(button => {
-        button.onclick = returnToVehicleSelector;
-    });
-}
-
 function getName(items, itemId) {
     const item = getItem(items, itemId);
     return (
