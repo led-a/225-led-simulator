@@ -701,7 +701,6 @@ function setupVehicleUI() {
     const scrollText = document.getElementById("scrollText");
     scrollText.value = config.scrollLabel;
 
-    setVehicleSelectButton();
     resizeButtonText();
 }
 
