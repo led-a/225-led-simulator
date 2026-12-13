@@ -1,6 +1,5 @@
 {
     "name": "225系・227系など",
-
     "hasType": true,
     "hasDestination": true,
     "hasInformation": true,
@@ -11,16 +10,13 @@
     "hasCarNumberSmall": true,
     "carNumber": "right",
     "informationPosition": "next",
-
     "destinationDistinction": true,
     "nextModeDistinction": true,
     "typeDistinction": true,
     "informationDistinction": false,
     "information2Distinction": false,
     "carNumberDistinction": false,
-
     "typeSwitching": true,
-
     "sceneInterval": 3000,
     "languageSwitching": false,
     "carNumberLanguageSwitching": false,
@@ -31,9 +27,8 @@
     "pixelSize": 7,
     "ledSize": 4.8,
     "ledGap": 2.2,
-
     "enAhead": false,
-
     "next_normal": false,
-    "nextPosition": 18
+    "nextPosition": 18,
+    "ledShape": "circle"
 }
