@@ -68,9 +68,7 @@ let destinationCycleInfoScene = -1;
 let destinationScrollTimer = null;
 let destinationCycleSmallTimer = null;
 let destinationCycleSmallMode = "destination";
-
-let isMessageBoard = false;
-let messageBoardScroll = false;
+ 
 
 
 let nexAnimation = false;
