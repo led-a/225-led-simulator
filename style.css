@@ -329,7 +329,7 @@ button:active, button.tap {
 @media (max-width: 768px) {
     :root {
         --mobile-header-height: 68px;
-        --mobile-main-height: 270px;
+        --mobile-main-height: clamp(120px, calc(24.9vw + 42px), 160px);
     }
 
     header {
