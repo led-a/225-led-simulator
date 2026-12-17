@@ -1521,44 +1521,49 @@ function resizeButtonText() {
     });
 }
 function setTimeSetting() {
-    if (typeId === null && destinationId === null) {
-        document.getElementById("jaTime").hidden = true;
-        document.getElementById("enTime").hidden = true;
-    } else {
-        if (typeId != null) {
-            if (config.languageSwitching) {
-                document.getElementById("jaTime").hidden = false;
-                document.getElementById("enTime").hidden = false;
-            } else {
-                document.getElementById("jaTime").hidden = false;
-            }
-        }
-        if (destinationId != null) {
-            if(config.destinationLanguageSwitching) {
-                document.getElementById("jaTime").hidden = false;
-                document.getElementById("enTime").hidden = false;
-            } else {
-                document.getElementById("jaTime").hidden = false;
-            }
-        }
-        if (nextId != null) {
-            document.getElementById("jaTime").hidden = false;
-            document.getElementById("enTime").hidden = false;
-        }
+    const jaTime = document.getElementById("jaTime");
+    const enTime = document.getElementById("enTime");
+    const infoTime = document.getElementById("infoTime");
+    const carNumberTime = document.getElementById("carNumberTime");
+
+    // 先にすべて隠し、現在選ばれている表示に必要な行だけを表示する。
+    [jaTime, enTime, infoTime, carNumberTime].forEach(row => {
+        if (row) row.hidden = true;
+    });
+
+    if (typeId !== null || destinationId !== null) {
+        if (jaTime) jaTime.hidden = false;
+
+        const needsEnglish =
+            (typeId !== null && config.languageSwitching === true) ||
+            (destinationId !== null && config.destinationLanguageSwitching === true);
+
+        if (needsEnglish && enTime) enTime.hidden = false;
     }
-    if (informationId === null) {
-        document.getElementById("infoTime").hidden = true;
-    } else {
-        document.getElementById("infoTime").hidden = false;
+
+    // 次駅表示を選択したときは日本語・英語の両方を設定可能にする。
+    if (nextId !== null) {
+        if (jaTime) jaTime.hidden = false;
+        if (enTime) enTime.hidden = false;
     }
-    if (carNumberId === null) {
-        document.getElementById("carNumberTime").hidden = true;
-    } else {
-        if (config.hasCarNumberNormal || config.hasCarNumberFull) {
-            document.getElementById("carNumberTime").hidden = false;
-        } else {
-            document.getElementById("carNumberTime").hidden = true;
-        }
+
+    if (informationId !== null && infoTime) {
+        infoTime.hidden = false;
+    }
+
+    if (
+        carNumberId !== null &&
+        (config.hasCarNumberNormal || config.hasCarNumberFull) &&
+        carNumberTime
+    ) {
+        carNumberTime.hidden = false;
+    }
+
+    const setTime = document.getElementById("setTime");
+    if (setTime) {
+        const hasVisibleSetting = [jaTime, enTime, infoTime, carNumberTime]
+            .some(row => row && !row.hidden);
+        setTime.hidden = config.setSwitchingTime !== true || !hasVisibleSetting;
     }
 }
 startScrollBtn.addEventListener("click", () => {
@@ -1736,6 +1741,14 @@ function setupVehicleUI() {
             };
         }
     }
+    const setTime = document.getElementById("setTime");
+    if (setTime) {
+        setTime.hidden = config.setSwitchingTime !== true;
+    }
+    if (config.setSwitchingTime === true) {
+        setTimeSetting();
+    }
+
     resizeButtonText();
 }
 
@@ -1940,41 +1953,48 @@ function nextScene() {
 
 function getSceneInterval() {
     if (sceneList.length === 0) return 1000;
+
+    const readSwitchingTime = (selector, configKey, fallback = 3) => {
+        const input = document.querySelector(`${selector} input`);
+        const configured = Number(config[configKey]);
+        const rawValue = input?.value;
+        const value = rawValue === "" || rawValue == null
+            ? (Number.isFinite(configured) && configured > 0 ? configured : fallback)
+            : Number(rawValue);
+
+        return Number.isFinite(value) && value > 0 ? value * 1000 : fallback * 1000;
+    };
+
     let sceneInterval = config.sceneInterval;
-    const jaTime = Number(document.querySelector("#jaTime input")?.value || config.jaTime || 3);
-    const enTime = Number(document.querySelector("#enTime input")?.value || config.enTime || 3);
-    const infoTime = Number(document.querySelector("#infoTime input")?.value || config.infoTime || 3);
-    const carNumberTime = Number(document.querySelector("#carNumberTime input")?.value || config.carNumberTime || 3);
+    const jaTime = readSwitchingTime("#jaTime", "jaTime");
+    const enTime = readSwitchingTime("#enTime", "enTime");
+    const infoTime = readSwitchingTime("#infoTime", "infoTime");
+    const carNumberTime = readSwitchingTime("#carNumberTime", "carNumberTime");
 
     if (config.setSwitchingTime) {
         const currentScene = sceneList[scene];
+        if (!currentScene) return sceneInterval;
+
         if (currentScene.information === "carNumber" || currentScene.information === "carNumber_destination") {
-            sceneInterval = carNumberTime * 1000;
-        }
-        if (currentScene.information === "information") {
-            sceneInterval = infoTime * 1000;
-        }
-        if (currentScene.information === "destination" || currentScene.information === "destination_next") {
-            if (currentScene.lang === "ja") sceneInterval = jaTime * 1000;
-            if (currentScene.lang === "en") sceneInterval = enTime * 1000;
-            if (config.isE259 && hasTypeInformation() && hasTypeInformation2()) {
-                if (currentScene.lang === "ja") {
-                    if(typeMode === null) {
-                        sceneInterval = jaTime * 1000;
-                    } else {
-                        sceneInterval = enTime * 1000;
-                    }
-                }
+            sceneInterval = carNumberTime;
+        } else if (currentScene.information === "information") {
+            sceneInterval = infoTime;
+        } else if (currentScene.information === "destination" || currentScene.information === "destination_next") {
+            if (currentScene.lang === "ja") sceneInterval = jaTime;
+            if (currentScene.lang === "en") sceneInterval = enTime;
+
+            if (config.isE259 && hasTypeInformation() && hasTypeInformation2() && currentScene.lang === "ja") {
+                sceneInterval = typeMode === null ? jaTime : enTime;
             }
         }
-    } else {
-        sceneInterval = config.sceneInterval;
     }
+
     if (config.hasAnimation && nexAnimation === true && informationMode === "animation") {
         const animationNumber = Object.keys(
             getItem("animation", "animation")?.view?.normal || {}
         ).length;
         sceneInterval = (animationNumber - 2) * config.animationInterval + config.firstAnimationInterval + config.lastAnimationInterval;
     }
+
     return sceneInterval;
 }
